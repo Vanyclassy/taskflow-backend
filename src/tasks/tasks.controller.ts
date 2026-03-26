@@ -1,4 +1,4 @@
-import { Controller, Get, Delete, Param, Query } from '@nestjs/common';
+import { Controller, Get, Delete, Query, Body } from '@nestjs/common';
 import { TasksService } from './tasks.service';
 
 @Controller('tasks')
@@ -15,8 +15,8 @@ export class TasksController {
     return this.tasksService.getTask(id);
   }
 
-  @Delete(':id')
-  deleteTask(@Param('id') id: string) {
-    return this.tasksService.deleteTask(Number(id));
+  @Delete()
+  deleteTasks(@Body('ids') ids: number[]) {
+    return this.tasksService.deleteTasks(ids);
   }
 }

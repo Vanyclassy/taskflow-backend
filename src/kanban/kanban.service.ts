@@ -31,8 +31,4 @@ export class KanbanService {
   updateTask(taskId: number, title: string) {
     return this.tasksService.updateTask(taskId, { title });
   }
-
-  deleteTask(taskId: number) {
-    return this.tasksService.deleteTask(taskId);
-  }
 }

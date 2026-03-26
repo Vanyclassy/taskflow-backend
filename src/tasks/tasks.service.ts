@@ -46,8 +46,13 @@ export class TasksService {
     return newTask;
   }
 
-  deleteTask(taskId: number) {
-    this.tasks = this.tasks.filter((task) => task.id !== taskId);
-    return { success: true };
+  deleteTasks(ids: number[]) {
+    const initialLength = this.tasks.length;
+    this.tasks = this.tasks.filter((task) => !ids.includes(task.id));
+
+    return {
+      success: true,
+      deletedCount: initialLength - this.tasks.length,
+    };
   }
 }
