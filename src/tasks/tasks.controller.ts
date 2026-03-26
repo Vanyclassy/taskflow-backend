@@ -10,6 +10,11 @@ export class TasksController {
     return this.tasksService.getTasks(search);
   }
 
+  @Get()
+  getTask(@Query('id') id: number) {
+    return this.tasksService.getTask(id);
+  }
+
   @Delete(':id')
   deleteTask(@Param('id') id: string) {
     return this.tasksService.deleteTask(Number(id));

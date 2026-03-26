@@ -1,0 +1,52 @@
+# docker-compose.yml
+services:
+  postgres:
+    image: postgres:16
+    container_name: kanban-postgres
+    restart: always
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin
+      POSTGRES_DB: kanban_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./pgdata:/var/lib/postgresql/data
+    networks:
+      - backend
+
+  backend:
+    image: node:20
+    container_name: kanban-backend
+    working_dir: /app
+    volumes:
+      - .:/app
+    command: sh -c "npm install && npx prisma migrate dev --name init && npm run start:dev"
+    environment:
+      DATABASE_URL: "postgresql://admin:admin@postgres:5432/kanban_db?schema=public"
+    depends_on:
+      - postgres
+    networks:
+      - backend
+    ports:
+      - "3000:3000"
+
+  prisma:
+    image: node:20
+    container_name: kanban-prisma
+    working_dir: /app
+    volumes:
+      - .:/app
+    command: npx prisma studio --port 5555 --browser none
+    environment:
+      DATABASE_URL: "postgresql://admin:admin@postgres:5432/kanban_db?schema=public"
+    depends_on:
+      - postgres
+    networks:
+      - backend
+    ports:
+      - "5555:5555"
+
+networks:
+  backend:
+    driver: bridge

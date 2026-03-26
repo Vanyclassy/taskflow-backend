@@ -19,6 +19,10 @@ export class TasksService {
     return this.tasks.filter((t) => t.title.toLowerCase().includes(lowered));
   }
 
+  getTask(id: number) {
+    return this.tasks.find((t) => t.id === id);
+  }
+
   getAll() {
     return this.tasks;
   }
