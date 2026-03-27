@@ -1,63 +1,68 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-
-export type TaskStatus = 'todo' | 'inProgress' | 'done';
-
-export interface Task {
-  id: number;
-  title: string;
-  columnId: number;
-  status: TaskStatus;
-}
+import { TaskStatus } from './constants/task-status.enum';
+import { TaskDTO } from './task.interface';
+import { CreateTaskDto, UpdateTaskDto } from './task.dto';
+import { TaskPriority } from './constants/task-priority.enum';
 
 @Injectable()
 export class TasksService {
   private columns = [
-    { id: 1, title: 'Todo', status: 'todo' as TaskStatus },
-    { id: 2, title: 'In Progress', status: 'inProgress' as TaskStatus },
-    { id: 3, title: 'Done', status: 'done' as TaskStatus },
+    { id: 1, title: 'Todo', status: TaskStatus.TODO },
+    { id: 2, title: 'In Progress', status: TaskStatus.IN_PROGRESS },
+    { id: 3, title: 'Done', status: TaskStatus.DONE },
   ];
 
-  private tasks: Task[] = [];
+  private tasks: TaskDTO[] = [];
 
-  getTasks(search?: string) {
+  getTasks(search?: string): TaskDTO[] {
     if (!search) return this.tasks;
     const lowered = search.toLowerCase();
     return this.tasks.filter((t) => t.title.toLowerCase().includes(lowered));
   }
 
-  getTask(id: number) {
+  getTask(id: number): TaskDTO {
     const task = this.tasks.find((t) => t.id === id);
     if (!task) throw new NotFoundException('Task not found');
     return task;
   }
 
-  updateTask(
-    id: number,
-    data: Partial<{ title: string; columnId: number; status: TaskStatus }>,
-  ) {
-    const task = this.getTask(id);
+  updateTask(id: number, dto: UpdateTaskDto): TaskDTO {
+    const taskIndex = this.tasks.findIndex((t) => t.id === id);
+    if (taskIndex === -1) throw new NotFoundException('Task not found');
 
-    if (data.columnId && !data.status) {
-      const col = this.columns.find((c) => c.id === data.columnId);
-      if (col) data.status = col.status;
-    } else if (data.status && !data.columnId) {
-      const col = this.columns.find((c) => c.status === data.status);
-      if (col) data.columnId = col.id;
+    const currentTask = this.tasks[taskIndex];
+
+    if (dto.columnId && !dto.status) {
+      const col = this.columns.find((c) => c.id === dto.columnId);
+      if (col) dto.status = col.status;
+    } else if (dto.status && !dto.columnId) {
+      const col = this.columns.find((c) => c.status === dto.status);
+      if (col) dto.columnId = col.id;
     }
 
-    Object.assign(task, data);
-    return task;
+    const updatedTask: TaskDTO = {
+      ...currentTask,
+      ...dto,
+      updatedAt: new Date(),
+    };
+
+    this.tasks[taskIndex] = updatedTask;
+    return updatedTask;
   }
 
-  createTask(columnId: number, title: string) {
-    const column = this.columns.find((c) => c.id === columnId);
-    const status = column ? column.status : ('todo' as TaskStatus);
+  createTask(dto: CreateTaskDto): TaskDTO {
+    const column = this.columns.find((c) => c.id === dto.columnId);
 
-    const newTask: Task = {
+    const newTask: TaskDTO = {
       id: Date.now(),
-      title,
-      columnId,
-      status,
+      title: dto.title,
+      description: dto.description ?? '',
+      columnId: dto.columnId,
+      status: column ? column.status : TaskStatus.TODO,
+      priority: dto.priority ?? TaskPriority.MEDIUM,
+      tags: dto.tags ?? [],
+      createdAt: new Date(),
+      updatedAt: new Date(),
     };
 
     this.tasks.push(newTask);
