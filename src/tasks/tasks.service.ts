@@ -2,6 +2,13 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 
 export type TaskStatus = 'todo' | 'inProgress' | 'done';
 
+export interface Task {
+  id: number;
+  title: string;
+  columnId: number;
+  status: TaskStatus;
+}
+
 @Injectable()
 export class TasksService {
   private columns = [
@@ -10,16 +17,7 @@ export class TasksService {
     { id: 3, title: 'Done', status: 'done' as TaskStatus },
   ];
 
-  private tasks = this.generateTasks();
-
-  private generateTasks() {
-    return Array.from({ length: 10 }, (_, i) => ({
-      id: i + 1,
-      title: `Task #${i + 1}`,
-      columnId: 1,
-      status: 'todo' as TaskStatus,
-    }));
-  }
+  private tasks: Task[] = [];
 
   getTasks(search?: string) {
     if (!search) return this.tasks;
@@ -52,11 +50,14 @@ export class TasksService {
   }
 
   createTask(columnId: number, title: string) {
-    const newTask = {
+    const column = this.columns.find((c) => c.id === columnId);
+    const status = column ? column.status : ('todo' as TaskStatus);
+
+    const newTask: Task = {
       id: Date.now(),
       title,
       columnId,
-      status: 'todo' as TaskStatus,
+      status,
     };
 
     this.tasks.push(newTask);
