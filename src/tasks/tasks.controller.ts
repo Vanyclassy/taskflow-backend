@@ -1,5 +1,14 @@
-import { Controller, Get, Delete, Query, Body } from '@nestjs/common';
-import { TasksService } from './tasks.service';
+import {
+  Controller,
+  Get,
+  Delete,
+  Query,
+  Body,
+  Param,
+  Patch,
+  Post,
+} from '@nestjs/common';
+import { TasksService, TaskStatus } from './tasks.service';
 
 @Controller('tasks')
 export class TasksController {
@@ -10,9 +19,28 @@ export class TasksController {
     return this.tasksService.getTasks(search);
   }
 
-  @Get()
-  getTask(@Query('id') id: number) {
-    return this.tasksService.getTask(id);
+  @Get('board')
+  getBoard() {
+    return this.tasksService.getBoard();
+  }
+
+  @Get(':id')
+  getTask(@Param('id') id: string) {
+    return this.tasksService.getTask(Number(id));
+  }
+
+  @Post()
+  createTask(@Body() body: { columnId: number; title: string }) {
+    return this.tasksService.createTask(body.columnId, body.title);
+  }
+
+  @Patch(':id')
+  updateTask(
+    @Param('id') id: string,
+    @Body()
+    body: Partial<{ title: string; columnId: number; status: TaskStatus }>,
+  ) {
+    return this.tasksService.updateTask(Number(id), body);
   }
 
   @Delete()
