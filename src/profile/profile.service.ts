@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { ProfileDto } from './profile.dto';
 
-type Role = {
+export interface Role {
   id: number;
   role: string;
-};
+}
 
 @Injectable()
 export class ProfileService {

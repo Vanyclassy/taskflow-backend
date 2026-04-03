@@ -4,13 +4,13 @@ import { TaskPriority } from './constants/task-priority.enum';
 
 export class CreateTaskDto {
   @ApiProperty({ example: 'Написать тесты' })
-  title: string;
+  title!: string;
 
   @ApiPropertyOptional({ example: 'Покрыть тестами контроллеры' })
   description?: string;
 
   @ApiProperty({ example: 1 })
-  columnId: number;
+  columnId!: number;
 
   @ApiPropertyOptional({ enum: TaskPriority, default: TaskPriority.MEDIUM })
   priority?: TaskPriority;
